@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lex4 — The Sub-4-Bit Engine &amp; .lex4 Format for Desktop Frontier AI</title>
+  <meta name="description" content="Run 320B-parameter frontier MoE models (GLM-5.3-Flash) on a single 128 GB NVIDIA DGX Spark at 20–45 tok/s with 262K context, 99.4% GB10 DRAM roofline, zero swap, and a live fast / balanced / exact NVMe dial." />
+  <link rel="canonical" href="https://lex4.dev/" />
+  <link rel="icon" type="image/png" href="assets/lex4-avatar.png" />
+
+  <!-- Open Graph / X.com Social Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://lex4.dev/" />
+  <meta property="og:title" content="Lex4 — 320B Frontier Models. One Desktop Box." />
+  <meta property="og:description" content="Sub-4-bit Trellis-L14 (.lex4) format, zero-doorbell O_DIRECT NVMe paging, and Blackwell SM121a kernels hitting 99.4% of GB10 DRAM speed-of-light. Apache-2.0 open core." />
+  <meta property="og:image" content="https://lex4.dev/assets/lex4-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Lex4 — 320B Frontier Models. One Desktop Box." />
+  <meta name="twitter:description" content="Run GLM-5.3-Flash (320B MoE) on 1x 128 GB NVIDIA DGX Spark at 262K context, 20–45 tok/s, zero swap. Built, quantized, and benchmarked 100% on DGX Sparks." />
+  <meta name="twitter:image" content="https://lex4.dev/assets/lex4-banner.jpg" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="site-canvas">
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#" class="brand">
+          <img src="assets/lex4-avatar.png" alt="Lex4 Emblem" class="brand-mark" />
+          <span class="brand-word">lex<span class="grad-text">4</span></span>
+          <span class="brand-domain mono">lex4.dev</span>
+        </a>
+
+        <nav class="nav-links">
+          <a href="#benchmarks">Benchmarks</a>
+          <a href="#dial">Presets &amp; Dial</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#roadmap">Roadmap &amp; License</a>
+        </nav>
+
+        <div class="header-actions">
+          <a href="https://huggingface.co/Lex4-dev/GLM-5.3-Flash-LEX4-3.5bpw" target="_blank" rel="noopener" class="btn btn-ghost mono hide-sm">Hugging Face</a>
+          <a href="https://github.com/lex4-dev/lex4" target="_blank" rel="noopener" class="btn btn-primary">GitHub →</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill mono">
+            <span class="pulse-dot"></span>
+            v0.4.4 LIVE · GLM-5.3-Flash (320B) on 1× NVIDIA DGX Spark · Apache-2.0
+          </div>
+
+          <h1>
+            320B frontier models.<br />
+            <span class="grad-text">One desktop box.</span>
+          </h1>
+
+          <p class="hero-lead">
+            <strong>Lex4</strong> is a sub-4-bit Trellis-L14 format (<span class="mono">.lex4</span>), zero-doorbell <span class="mono">O_DIRECT</span> NVMe pager, and Blackwell SM121a inference engine. Run 2-Spark MoE models on a single 128 GB workstation at <strong>99.4% of GB10 DRAM speed-of-light</strong>—with <strong>262K context</strong>, <strong>20.1 s boot load</strong>, and zero swap.
+          </p>
+
+          <!-- Interactive Quick Start -->
+          <div id="quickstart" class="panel quickstart-box">
+            <div class="qs-tabs">
+              <div class="qs-tab-group">
+                <button id="qsTab-sh" class="qs-tab active mono" onclick="setInstallTab('sh')">DGX Spark (1-Line)</button>
+                <button id="qsTab-pypi" class="qs-tab mono" onclick="setInstallTab('pypi')">PyPI (pipx / pip)</button>
+                <button id="qsTab-webui" class="qs-tab mono" onclick="setInstallTab('webui')">+ Open WebUI</button>
+              </div>
+              <span class="mono" style="font-size:0.7rem;color:var(--text-dim);">zero-dep host CLI</span>
+            </div>
+            <div class="qs-cmd-row">
+              <div class="qs-cmd-code mono">
+                <span class="qs-prompt">$</span><code id="qsCmdText">curl -fsSL https://raw.githubusercontent.com/lex4-dev/lex4/main/install.sh | bash && lex4 up --preset balanced</code>
+              </div>
+              <button id="copyCliBtn" class="copy-btn mono" onclick="copyCli()">Copy</button>
+            </div>
+          </div>
+
+          <div class="hero-ctas">
+            <a href="https://github.com/lex4-dev/lex4" target="_blank" rel="noopener" class="btn btn-primary">Explore lex4-dev/lex4</a>
+            <a href="https://huggingface.co/Lex4-dev/GLM-5.3-Flash-LEX4-3.5bpw" target="_blank" rel="noopener" class="btn btn-ghost">Download .lex4 Weights</a>
+            <a href="https://pypi.org/project/lex4/" target="_blank" rel="noopener" class="btn btn-ghost mono">PyPI v0.4.4</a>
+          </div>
+          <div class="hero-meta mono">
+            Built, quantized (12,096 experts), and benchmarked 100% locally on desktop NVIDIA DGX Sparks · Apple Silicon Metal planned
+          </div>
+        </div>
+
+        <!-- Right Telemetry Card -->
+        <div class="panel telemetry-card">
+          <div class="telemetry-glow"></div>
+          <div class="emblem-wrap">
+            <img src="assets/lex4-avatar.png" alt="Lex4 L4 Titanium Emblem" class="emblem-hero" />
+            <div class="emblem-caption">
+              <span class="brand-word" style="font-size:1.55rem;">lex<span class="grad-text">4</span></span>
+              <span class="emblem-badge mono">v0.4.4 · SM121a</span>
+            </div>
+          </div>
+
+          <div class="telemetry-body">
+            <div>
+              <div class="roof-label mono">
+                <span>GB10 DRAM Bandwidth Roofline</span>
+                <strong>232.6 / 234.1 GB/s <span style="color:var(--green);">(99.4%)</span></strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:99.4%;"></div>
+              </div>
+            </div>
+
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <div class="mini-stat-val green mono">9/10</div>
+                <div class="mini-stat-lbl">Coding (83 GB)</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val mono">262K</div>
+                <div class="mini-stat-lbl">Context · 8 GiB KV</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-val mono">20.1s</div>
+                <div class="mini-stat-lbl">O_DIRECT Boot</div>
+              </div>
+            </div>
+
+            <div class="telemetry-foot mono">
+              <span>347,255 FP8 KV tokens</span>
+              <span>246 RTAQ pins · +0 MiB swap</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Benchmarks -->
+    <section id="benchmarks" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow mono">Verified 1× DGX Spark Measurements</div>
+            <h2>Half the hardware. None of the 2-bit brain damage.</h2>
+          </div>
+
+          <div class="tab-bar">
+            <button id="benchTab-presets" class="tab-btn active" onclick="setBench('presets')">3-Preset Matrix (83 / 64 / 86 GB)</button>
+            <button id="benchTab-speed" class="tab-btn" onclick="setBench('speed')">Decode Speed</button>
+            <button id="benchTab-drift" class="tab-btn" onclick="setBench('drift')">Quality vs. 2-Bit</button>
+            <button id="benchTab-cost" class="tab-btn" onclick="setBench('cost')">Hardware Cost</button>
+          </div>
+        </div>
+
+        <div id="benchContainer" class="panel bench-panel"></div>
+        <p id="benchNote" class="bench-note mono"></p>
+      </div>
+    </section>
+
+    <!-- Interactive Presets + Live Mode Dial -->
+    <section id="dial" class="section">
+      <div class="container dial-grid">
+        <div>
+          <div class="eyebrow blue mono">One .lex4 Checkpoint · Zero Restarts</div>
+          <h2>Pick your RAM preset, then dial speed vs. exact quality per prompt.</h2>
+          <p class="dial-desc">
+            Every request can shift between resident-only <span class="mono" style="color:#fff;">fast</span> (<span class="mono">0 GB</span> NVMe), warm adaptive <span class="mono" style="color:#fff;">balanced</span>, and 100% full-checkpoint <span class="mono" style="color:#fff;">exact</span> waves—automatically via the Lex4 Smart Proxy or manually with <span class="mono">/fast</span>, <span class="mono">/balanced</span>, and <span class="mono">/exact</span>.
+          </p>
+
+          <div class="dial-controls-label mono">1. Startup RAM Preset (1× 128 GB DGX Spark)</div>
+          <div class="seg-grid-3">
+            <button id="presetBtn-83" class="seg-btn active" onclick="setPreset('83')">balanced · 83 GB</button>
+            <button id="presetBtn-64" class="seg-btn" onclick="setPreset('64')">low-ram · 64 GB</button>
+            <button id="presetBtn-86" class="seg-btn" onclick="setPreset('86')">max-quality · 86 GB</button>
+          </div>
+
+          <div class="dial-controls-label mono">2. Per-Request Live Mode Dial</div>
+          <div class="seg-grid-4">
+            <button id="dialBtn-auto" class="seg-btn" onclick="setDial('auto')">Auto</button>
+            <button id="dialBtn-fast" class="seg-btn" onclick="setDial('fast')">Fast</button>
+            <button id="dialBtn-balanced" class="seg-btn active" onclick="setDial('balanced')">Balanced</button>
+            <button id="dialBtn-exact" class="seg-btn" onclick="setDial('exact')">Exact</button>
+          </div>
+        </div>
+
+        <div class="panel dial-card">
+          <div class="dial-card-head">
+            <div>
+              <div id="dialTitle" class="dial-title">balanced (83 GB / 262K) · Balanced Mode</div>
+              <div id="dialSub" class="dial-sub">Warm adaptive NVMe paging + full CUDA graphs + 246 RTAQ pins</div>
+            </div>
+            <span id="dialHeader" class="pill mono">X-Lex4-Mode: balanced</span>
+          </div>
+
+          <div>
+            <div class="roof-label mono">
+              <span>133.2 GB .lex4 (3.50 bpw) Placement</span>
+              <span id="dialSplitLabel" style="color:#e2e8f0;">83.5 GB RAM (62.7%) · 49.7 GB NVMe (37.3%)</span>
+            </div>
+            <div class="split-bar">
+              <div id="dialRamBar" class="split-ram" style="width:62.7%;"></div>
+              <div id="dialNvmeBar" class="split-nvme" style="width:37.3%;"></div>
+            </div>
+          </div>
+
+          <div class="dial-metrics">
+            <div class="dial-metric">
+              <div class="dial-metric-lbl">Measured Decode</div>
+              <div id="dialSpeed" class="dial-metric-val mono">28.3 tok/s</div>
+            </div>
+            <div class="dial-metric">
+              <div class="dial-metric-lbl">Avg TTFT / Free RAM</div>
+              <div id="dialTtft" class="dial-metric-val mono">0.76s · 9.9 GiB</div>
+            </div>
+            <div class="dial-metric">
+              <div class="dial-metric-lbl">Measured Accuracy</div>
+              <div id="dialQual" class="dial-metric-val green mono">32/40 (80.0%)</div>
+            </div>
+          </div>
+
+          <div class="dial-example mono">
+            <span id="dialUsage">Prompt prefix: /balanced write a thread-safe LRU cache</span>
+            <span id="dialNvmeStat" style="color:var(--blue-light);">438 GB / 40 tasks</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-Pillar Architecture Bento -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow mono">Engine Architecture</div>
+            <h2>Built from PTX up—not a wrapper.</h2>
+          </div>
+        </div>
+
+        <div class="bento-grid">
+          <div class="panel panel-hover bento-card span-3">
+            <div class="bento-top">
+              <span class="pill mono">01 · CODEC</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--text-muted);">3.50 bpw · 133.2 GB · 4096B aligned</span>
+            </div>
+            <h3>5-Tier Trellis-L14 Format (.lex4)</h3>
+            <p>Universal 2-stage Hessian convex-RD encoder compresses 328 GB of MoE experts (42 layers × 288 experts = 12,096 experts) to 133.2 GB with &lt;1% perplexity drift unpaged (+0.27% code, +0.91% prose). Every expert payload is 4096-byte aligned for zero-copy <span class="mono">O_DIRECT</span> NVMe DMA.</p>
+          </div>
+
+          <div class="panel panel-hover bento-card span-3">
+            <div class="bento-top">
+              <span class="pill mono">02 · PAGER</span>
+              <span class="mono" style="font-size:0.75rem;color:var(--text-muted);">13.12 GB/s O_DIRECT · 0 Swap</span>
+            </div>
+            <h3>Zero-Doorbell O_DIRECT QD=4 NVMe Pager</h3>
+            <p>Shannon entropy water-filling locks unpredictable early layers in RAM and pages spiky deep layers via zero-copy <span class="mono">O_DIRECT libc.pread</span> (<span class="mono">QD=4</span> + 12 rolling wave slots, 10.5× faster than buffered I/O). Keeps full CUDA graphs on <span class="mono">fast</span> &amp; <span class="mono">balanced</span> and drops 83.5 GB boot load to 20.1 seconds.</p>
+          </div>
+
+          <div class="panel panel-hover bento-card span-2">
+            <span class="pill mono" style="width:fit-content;">03 · SILICON</span>
+            <h3>SM121a Speed-of-Light Kernels</h3>
+            <p>Zero-spill (<span class="mono">STACK:0</span>) fused decode GEMV + direct PTX <span class="mono">mma.m16n8k32</span> + cooperative BF16 GEMV hitting 98.0%–99.4% of GB10's 234.1 GB/s DRAM roof.</p>
+          </div>
+
+          <div class="panel panel-hover bento-card span-2">
+            <span class="pill mono" style="width:fit-content;">04 · SPECULATION</span>
+            <h3>2-Gear Adaptive DFlash2</h3>
+            <p>Hysteresis depth controller shifts live between <span class="mono">d=2</span> (chat) and <span class="mono">d=7</span> (coding, math, tools) with zero CUDA graph breaks, hitting up to 36–45 tok/s.</p>
+          </div>
+
+          <div class="panel panel-hover bento-card span-2">
+            <span class="pill mono" style="width:fit-content;">05 · THINKING</span>
+            <h3>246 RTAQ Termination Pins</h3>
+            <p>Pins the 246 MoE experts responsible for clean <span class="mono">&lt;/think&gt;</span> closure into fixed RAM slots at <span class="mono">0.00 GB</span> extra memory, lifting 83 GB coding to 9/10 with 0 exact math truncations.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap & Open-Core Licensing -->
+    <section id="roadmap" class="section">
+      <div class="container two-col">
+        <div class="panel info-card">
+          <h3>Roadmap</h3>
+          <ul class="check-list">
+            <li><span class="check-badge live mono">LIVE</span><span><strong>Blackwell SM121a (DGX Spark):</strong> 99.4% DRAM roofline, O_DIRECT QD=4 pager, live mode dial, zero-dep CLI, pre-compiled container &amp; PyPI package.</span></li>
+            <li><span class="check-badge next mono">NEXT</span><span><strong>More .lex4 Frontier MoE Checkpoints:</strong> DeepSeek, Qwen-MoE, Kimi, and Llama-4 quantized with our open Apache-2.0 encoder.</span></li>
+            <li><span class="check-badge next mono">NEXT</span><span><strong>Commercial-Clean Speculative Decoding:</strong> Native MTP / Apache-2.0 drafter support for full enterprise speed.</span></li>
+            <li><span class="check-badge next mono">NEXT</span><span><strong>Apple Silicon (Metal / MLX):</strong> Bringing .lex4 sub-4-bit MoE + NVMe paging to unified-memory Mac Studio &amp; MacBook Pro.</span></li>
+          </ul>
+        </div>
+
+        <div class="panel info-card">
+          <h3>Crystal-Clear Open Core &amp; Licensing</h3>
+          <ul class="check-list">
+            <li><span class="check-badge live mono">APACHE-2.0</span><span><strong>Lex4 Engine, Kernels, .lex4 Format, Encoder, CLI &amp; Proxy:</strong> 100% open source on <a href="https://github.com/lex4-dev/lex4" target="_blank" rel="noopener" style="color:var(--blue-light);text-decoration:underline;">github.com/lex4-dev/lex4</a>. Commercial use permitted.</span></li>
+            <li><span class="check-badge live mono">COMMERCIAL OK</span><span><strong>GLM-5.3-Flash-LEX4-3.5bpw:</strong> Quantized from NVIDIA <span class="mono">GLM-5.3-Flash-FP4-Local</span> (<span class="mono">zai-org/GLM-5.3-Flash</span>, MIT) under the NVIDIA Open Model Agreement.</span></li>
+            <li><span class="check-badge next mono">OPTIONAL</span><span><strong>DFlash2 Drafter:</strong> Fetched directly from Hugging Face (<span class="mono">incoai/GLM-5.3-Flash-DFlash2</span>, <span class="mono">CC-BY-NC-ND-4.0</span>, personal/research only). Pass <span class="mono">--no-drafter</span> for a 100% commercial-clean stack.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <div class="brand">
+            <img src="assets/lex4-avatar.png" alt="Lex4" class="brand-mark" style="width:28px;height:28px;" />
+            <span class="brand-word" style="font-size:1.1rem;">lex<span class="grad-text">4</span></span>
+            <span class="brand-domain mono">lex4.dev</span>
+          </div>
+          <div class="footer-note">
+            Built, quantized, and benchmarked 100% on desktop NVIDIA DGX Sparks. Apache-2.0 Open Core.
+          </div>
+        </div>
+
+        <div class="footer-links mono">
+          <a href="https://github.com/lex4-dev/lex4" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://huggingface.co/Lex4-dev/GLM-5.3-Flash-LEX4-3.5bpw" target="_blank" rel="noopener">Hugging Face</a>
+          <a href="https://pypi.org/project/lex4/" target="_blank" rel="noopener">PyPI</a>
+          <a href="https://github.com/lex4-dev/lex4/releases/tag/v0.4.4" target="_blank" rel="noopener">Release v0.4.4</a>
+          <a href="https://github.com/lex4-dev/lex4/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
