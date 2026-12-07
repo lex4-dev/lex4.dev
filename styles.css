@@ -240,6 +240,13 @@ a {
   align-items: center;
 }
 
+.hero-grid > *,
+.dial-grid > *,
+.two-col > *,
+.bento-card {
+  min-width: 0;
+}
+
 .hero h1 {
   margin: 18px 0 18px;
   font-size: clamp(2.35rem, 4.8vw, 3.45rem);
@@ -269,6 +276,7 @@ a {
 
 .qs-tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -277,6 +285,7 @@ a {
 
 .qs-tab-group {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 4px;
   background: var(--card-dark);
   padding: 3px;
@@ -479,6 +488,108 @@ a {
   color: var(--text-muted);
 }
 
+.telemetry-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--card-dark);
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  margin-bottom: 12px;
+}
+
+.telemetry-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 8px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.telemetry-tab:hover {
+  color: #fff;
+}
+
+.telemetry-tab.active {
+  background: var(--grad);
+  color: #050a18;
+  font-weight: 700;
+}
+
+.bench-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.bench-kpi {
+  background: var(--card-dark);
+  border: 1px solid rgba(30, 41, 59, 0.92);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.bench-kpi-val {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bench-kpi-val.green {
+  color: var(--green);
+}
+
+.bench-kpi-lbl {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.rank-pill {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: rgba(127, 212, 0, 0.16);
+  color: var(--green);
+  border: 1px solid rgba(127, 212, 0, 0.36);
+}
+
+.rank-pill.blue {
+  background: rgba(31, 135, 236, 0.14);
+  color: var(--blue-light);
+  border-color: rgba(31, 135, 236, 0.34);
+}
+
+.bench-chart-wrap {
+  margin-top: 20px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(41, 151, 255, 0.22);
+  background: #060c1a;
+}
+
+.bench-chart-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bench-note a {
+  color: var(--blue-light);
+  text-decoration: underline;
+}
+
 /* Sections */
 .section {
   padding: 54px 0;
@@ -564,12 +675,12 @@ a {
 table.bench-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.83rem;
+  font-size: 0.8rem;
 }
 
 table.bench-table th,
 table.bench-table td {
-  padding: 11px 12px;
+  padding: 10px 9px;
   text-align: right;
   border-bottom: 1px solid rgba(30, 41, 59, 0.75);
   white-space: nowrap;
@@ -976,13 +1087,30 @@ table.bench-table tr:last-child td {
 }
 
 @media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
   .brand-domain,
   .hide-sm {
     display: none;
   }
+  .pill {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.35;
+  }
+  .tab-bar {
+    width: 100%;
+  }
+  .qs-cmd-code {
+    min-width: 0;
+  }
   .mini-stats,
   .dial-metrics {
     grid-template-columns: 1fr;
+  }
+  .bench-summary-strip {
+    grid-template-columns: repeat(2, 1fr);
   }
   .seg-grid-4 {
     grid-template-columns: repeat(2, 1fr);
